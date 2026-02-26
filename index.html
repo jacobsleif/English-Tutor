@@ -409,7 +409,12 @@
          const handleLogin = (name) => {
             setUser({ name: name, role: name === 'Niedersachsen26' ? 'teacher' : 'student' });
             if (name === 'Niedersachsen26') {
-               setView("teacher");
+               const pwd = window.prompt("Bitte Passwort für das Teacher Dashboard eingeben:");
+               if (pwd === "Teacher2026!") {
+                  setView("teacher");
+               } else {
+                  alert("Falsches Passwort!");
+               }
                return;
             }
 

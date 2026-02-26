@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>English Tutor - Class 9 Edition</title>
+
+   <!-- Tailwind CSS -->
+   <script src="https://cdn.tailwindcss.com"></script>
+
+   <!-- React & ReactDOM (UMD) -->
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+   <!-- Babel for JSX -->
+   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+   <style>
+      body {
+         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+         background-color: #f8fafc;
+      }
+
+      .glass {
+         background: rgba(255, 255, 255, 0.7);
+         backdrop-filter: blur(12px);
+         -webkit-backdrop-filter: blur(12px);
+         border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      @keyframes bounce-slow {
+
+         0%,
+         100% {
+            transform: translateY(-5%);
+         }
+
+         50% {
+            transform: translateY(5%);
+         }
+      }
+
+      .animate-bounce-slow {
+         animation: bounce-slow 3s infinite ease-in-out;
+      }
+
+      .bg-gradient-welcome {
+         background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+      }
+
+      .pattern-australia {
+         background-image: radial-gradient(#fb923c 1px, transparent 1px);
+         background-size: 20px 20px;
+         opacity: 0.1;
+      }
+
+      .pattern-caribbean {
+         background-image: radial-gradient(#0ea5e9 1px, transparent 1px);
+         background-size: 20px 20px;
+         opacity: 0.1;
+      }
+
+      .pattern-safrica {
+         background-image: radial-gradient(#10b981 1px, transparent 1px);
+         background-size: 20px 20px;
+         opacity: 0.1;
+      }
+
+      .pattern-hk {
+         background-image: radial-gradient(#f43f5e 1px, transparent 1px);
+         background-size: 20px 20px;
+         opacity: 0.1;
+      }
+   </style>
+
+   <!-- Firebase SDKs -->
+   <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc, query, where, Timestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+      import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+      window.firebaseModules = {
+         initializeApp, getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc, query, where, Timestamp, ...{ getAuth, signInAnonymously, onAuthStateChanged }
+      };
+   </script>
+</head>
+
+<body>
+   <div id="root"></div>
+
+   <script type="text/babel" data-type="module">
+
+      const { useState, useEffect, useMemo, useCallback } = React;
+
+      // --- ICONS (SVG Replacements for Lucide) ---
+      const Rocket = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /><path d="m12 15-3-3a22 22 0 0 1 3.81-2.98c3.15-2 6.66-2.52 9.09-2.52a1 1 0 0 1 1.14 1.14c0 2.43-.52 5.94-2.52 9.09-1 1.34-2.03 2.44-2.98 3.81z" /><path d="M15.5 8.5 19 5" /><path d="M5 19l-3.5 3.5" /></svg>;
+      const Compass = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></svg>;
+      const Map = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" x2="9" y1="3" y2="18" /><line x1="15" x2="15" y1="6" y2="21" /></svg>;
+      const BookOpen = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>;
+      const PenTool = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19 7-7 3 3-7 7-3-3z" /><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" /><path d="m2 2 7.586 7.586" /><circle cx="11" cy="11" r="2" /></svg>;
+      const Sparkles = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /></svg>;
+      const CheckCircle = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg>;
+      const AlertCircle = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg>;
+      const ArrowRight = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>;
+      const RefreshCw = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>;
+      const Trash2 = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg>;
+      const Lock = ({ className = "w-6 h-6" }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>;
+
+      // --- FIREBASE CONFIGURATION ---
+      const firebaseConfig = {
+         apiKey: "AIzaSyCKoWV31YRyLJ5A-V_ZEhWEu10IXWFWA3I",
+         authDomain: "english-tutor-5ef6a.firebaseapp.com",
+         projectId: "english-tutor-5ef6a",
+         storageBucket: "english-tutor-5ef6a.firebasestorage.app",
+         messagingSenderId: "198187563714",
+         appId: "1:198187563714:web:88939239665b29e478195b",
+         measurementId: "G-S0PNYM76CK"
+      };
+
+      let db = null;
+      let auth = null;
+
+      // --- DATA STORE ---
+
+      const UNITS = [
+         {
+            id: "u1",
+            title: "Unit 1: Exploring Australia",
+            theme: "orange",
+            desc: "Focus: Modals, Respectful Behavior",
+            icon: Compass,
+            // 30 unique items for the 3-round system
+            grammar: [
+               { id: "u1_g1", q: "[Modals] You ____ to respect the Aboriginal culture here.", a: ["have to", "must"], type: "grammar" },
+               { id: "u1_g2", q: "[Modals] We ____ definitely visit the Sydney Opera House.", a: ["should", "must"], type: "grammar" },
+               { id: "u1_g3", q: "[Modals] You ____ swim here! There are dangerous jellyfish.", a: ["mustn't", "must not", "are not allowed to"], type: "grammar" },
+               { id: "u1_g4", q: "[Modals] We ____ take a lot of water on our Outback trip.", a: ["need to", "have to", "must"], type: "grammar" },
+               { id: "u1_g5", q: "[Modals] Actually, you ____ bring a jacket, it gets cold at night.", a: ["ought to", "should"], type: "grammar" },
+               { id: "u1_g6", q: "[Modals] I ____ understand the local slang at first.", a: ["couldn't", "could not"], type: "grammar" },
+               { id: "u1_g7", q: "[Modals] Visitors ____ feed the wild dingos.", a: ["shouldn't", "should not", "must not", "mustn't"], type: "grammar" },
+               { id: "u1_g8", q: "[Modals] Do we ____ book the Great Barrier Reef tour in advance?", a: ["have to", "need to"], type: "grammar" },
+               { id: "u1_g9", q: "[Modals] You ____ try a Tim Tam biscuit, they are delicious!", a: ["have got to", "must", "should", "have to"], type: "grammar" },
+               { id: "u1_g10", q: "[Modals] He ____ play the didgeridoo very well.", a: ["can", "is able to"], type: "grammar" },
+               { id: "u1_g11", q: "[Modals] We ____ leave early tomorrow to catch our flight to Melbourne.", a: ["must", "have to", "need to"], type: "grammar" },
+               { id: "u1_g12", q: "[Modals] You ____ touch that spider, it might be poisonous.", a: ["mustn't", "shouldn't", "must not", "should not"], type: "grammar" },
+               { id: "u1_g13", q: "[Modals] I ____ see a kangaroo from my hotel window!", a: ["can", "could"], type: "grammar" },
+               { id: "u1_g14", q: "[Modals] They ____ to be careful when driving in the Outback at dawn.", a: ["have", "need", "ought"], type: "grammar" },
+               { id: "u1_g15", q: "[Modals] ____ you tell me the way to Bondi Beach, please?", a: ["Can", "Could"], type: "grammar" },
+               { id: "u1_g16", q: "[Modals] We ____ forget to put on sunscreen, the sun is very strong.", a: ["mustn't", "shouldn't", "must not", "should not"], type: "grammar" },
+               { id: "u1_g17", q: "[Modals] She ____ speak three different Aboriginal languages.", a: ["can", "is able to"], type: "grammar" },
+               { id: "u1_g18", q: "[Modals] You ____ to have a special permit to enter some areas.", a: ["need", "have"], type: "grammar" },
+               { id: "u1_g19", q: "[Modals] I ____ to sleep on the flight, it was too long.", a: ["was not able", "wasn't able", "couldn't", "could not"], type: "grammar" },
+               { id: "u1_g20", q: "[Modals] We ____ take the bus or walk, it’s up to you.", a: ["can", "could"], type: "grammar" },
+               { id: "u1_g21", q: "[Modals] ____ I take a picture of this koala?", a: ["May", "Can", "Could"], type: "grammar" },
+               { id: "u1_g22", q: "[Modals] You ____ learn how to surf while you are here.", a: ["should", "ought to"], type: "grammar" },
+               { id: "u1_g23", q: "[Modals] Drivers ____ watch out for wildlife crossing the roads.", a: ["must", "have to", "should"], type: "grammar" },
+               { id: "u1_g24", q: "[Modals] In the past, people ____ travel for weeks to get across the country.", a: ["had to", "needed to"], type: "grammar" },
+               { id: "u1_g25", q: "[Modals] You ____ worry, the tour guide knows what he is doing.", a: ["needn't", "don't have to", "do not have to", "do not need to"], type: "grammar" },
+               { id: "u1_g26", q: "[Modals] I really ____ remember to buy souvenirs for my family.", a: ["must", "have to", "need to"], type: "grammar" },
+               { id: "u1_g27", q: "[Modals] They ____ build the bridge in just under six years.", a: ["were able to", "could"], type: "grammar" },
+               { id: "u1_g28", q: "[Modals] We ____ as well stay in the shade, it is too hot.", a: ["might", "may"], type: "grammar" },
+               { id: "u1_g29", q: "[Modals] You ____ be careful with the currents in the ocean.", a: ["have to", "must", "should", "need to"], type: "grammar" },
+               { id: "u1_g30", q: "[Modals] Tomorrow, we ____ finally see Uluru at sunrise.", a: ["will be able to", "can", "will"], type: "grammar" }
+            ],
+            writing: [
+               {
+                  id: "u1_w1",
+                  q: "Write a short letter of application for a summer job at a Sydney surf school. (Use: apply, resume, reliable).",
+                  reqWords: ["apply", "resume", "reliable"],
+                  type: "writing",
+                  instruction: "Write a formal letter applying for the job. Make sure to use all the required keywords.",
+                  instructionDe: "Schreibe eine formelle Bewerbung für den Job. Achte darauf, alle vorgegebenen Schlüsselwörter zu verwenden."
+               }
+            ],
+            reading: [
+               {
+                  id: "u1_r1",
+                  title: "Outback Survival Guide",
+                  content: "The Australian Outback is one of the most fascinating but unforgiving environments on Earth. Spanning millions of square kilometers, this vast desert region experiences extreme temperatures, with scorching days and freezing nights. If you plan to explore the Outback, preparation is key. Always bring at least ten liters of water per person per day. Travel with a companion and inform someone about your route. If your vehicle breaks down, the golden rule is: never leave your car. A vehicle provides shade and is much easier for rescue helicopters to spot from the air than a person walking alone.",
+                  questions: [
+                     { q: "What extreme weather conditions do you experience in the Outback?", a: ["temperatures", "scorching", "freezing", "hot", "cold"], type: "AFBI" },
+                     { q: "How much water do you need to bring per person?", a: ["ten", "10"], type: "AFBI" },
+                     { q: "Why is it important to stay with your vehicle if it breaks down?", a: ["shade", "rescue", "spot", "easier", "helicopters"], type: "AFBII" },
+                     { q: "Imagine you are stuck in the Outback. What would be your first three actions to survive? Explain your choices.", a: ["first", "then", "because", "would", "stay", "water"], type: "AFBIII" }
+                  ],
+                  instruction: "Read the text carefully. Then, answer the questions below based on the information provided in the text. Pay attention to details and explain your opinion when asked.",
+                  instructionDe: "Lies dir den Text sorgfältig durch. Beantworte anschließend die Fragen basierend auf den Informationen aus dem Text. Achte auf Details und begründe deine Meinung, wenn du danach gefragt wirst."
+               }
+            ]
+         },
+         {
+            id: "u2",
+            title: "Unit 2: Colourful Caribbean",
+            theme: "sky",
+            desc: "Focus: Relative Clauses, Values",
+            icon: Map,
+            grammar: [
+               { id: "u2_g1", q: "[Relative Clauses] The guide ____ showed us the island was very friendly.", a: ["who", "that"], type: "grammar" },
+               { id: "u2_g2", q: "[Relative Clauses] Jamaica is a country ____ has a rich musical history.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g3", q: "[Relative Clauses] The beach ____ we visited yesterday was stunning.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g4", q: "[Relative Clauses] That is the man ____ boat we rented.", a: ["whose"], type: "grammar" },
+               { id: "u2_g5", q: "[Relative Clauses] The hotel ____ we stayed at was right next to the ocean.", a: ["where", "which", "that"], type: "grammar" },
+               { id: "u2_g6", q: "[Relative Clauses] The food ____ they serve here is incredibly spicy.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g7", q: "[Relative Clauses] I met a girl ____ parents live in the Bahamas.", a: ["whose"], type: "grammar" },
+               { id: "u2_g8", q: "[Relative Clauses] This is the spot ____ the pirates used to hide their treasure.", a: ["where"], type: "grammar" },
+               { id: "u2_g9", q: "[Relative Clauses] The hurricane ____ hit the island last year was devastating.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g10", q: "[Relative Clauses] Do you know anyone ____ can teach me how to snorkel?", a: ["who", "that"], type: "grammar" },
+               { id: "u2_g11", q: "[Relative Clauses] The coral reef ____ is located near the coast is protected.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g12", q: "[Relative Clauses] The musician ____ played the steel drums was amazing.", a: ["who", "that"], type: "grammar" },
+               { id: "u2_g13", q: "[Relative Clauses] The festival ____ takes place in February is full of color.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g14", q: "[Relative Clauses] She is the woman ____ won the local surfing competition.", a: ["who", "that"], type: "grammar" },
+               { id: "u2_g15", q: "[Relative Clauses] The language ____ is mostly spoken in Cuba is Spanish.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g16", q: "[Relative Clauses] The rainforest ____ we hiked through was very dense.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g17", q: "[Relative Clauses] 1492 was the year ____ Columbus first arrived.", a: ["when"], type: "grammar" },
+               { id: "u2_g18", q: "[Relative Clauses] The locals ____ live here are very welcoming.", a: ["who", "that"], type: "grammar" },
+               { id: "u2_g19", q: "[Relative Clauses] Can you show me the shop ____ you bought that hat?", a: ["where"], type: "grammar" },
+               { id: "u2_g20", q: "[Relative Clauses] The parrot ____ was sitting on the branch suddenly flew away.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g21", q: "[Relative Clauses] The tour ____ we booked was canceled due to bad weather.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g22", q: "[Relative Clauses] Here is the map ____ will help us find the waterfall.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g23", q: "[Relative Clauses] The friend ____ I traveled with got sunburned.", a: ["who", "whom", "that"], type: "grammar" },
+               { id: "u2_g24", q: "[Relative Clauses] The coconuts ____ fall from the trees can be dangerous.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g25", q: "[Relative Clauses] Those are the divers ____ found the old shipwreck.", a: ["who", "that"], type: "grammar" },
+               { id: "u2_g26", q: "[Relative Clauses] The market ____ sells fresh fruit opens very early.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g27", q: "[Relative Clauses] Is this the island ____ history you were telling me about?", a: ["whose"], type: "grammar" },
+               { id: "u2_g28", q: "[Relative Clauses] The boat ____ brought us here is returning tomorrow.", a: ["which", "that"], type: "grammar" },
+               { id: "u2_g29", q: "[Relative Clauses] Evening is the time ____ the temperature finally drops.", a: ["when"], type: "grammar" },
+               { id: "u2_g30", q: "[Relative Clauses] The music ____ is playing on the radio makes me want to dance.", a: ["which", "that"], type: "grammar" }
+            ],
+            writing: [{
+               id: "u2_w1",
+               q: "Write a short fictional story about finding a message in a bottle. (Use: beach, discovered, suddenly).",
+               reqWords: ["beach", "discovered", "suddenly"],
+               type: "writing",
+               instruction: "Write a creative story using your imagination. Ensure that the required keywords are included naturally.",
+               instructionDe: "Schreibe eine kreative Geschichte und lass deiner Fantasie freien Lauf. Achte darauf, dass die Schlüsselwörter natürlich eingebaut werden."
+            }],
+            reading: [{
+               id: "u2_r1",
+               title: "Island Life and Hurricanes",
+               content: "Living on a Caribbean island sounds like a dream for many tourists. White sandy beaches, turquoise water, and year-round sunshine make it an ideal holiday destination. However, the reality for locals is more complex. The region is heavily affected by hurricane season, which lasts from June to November. These powerful storms bring destructive winds and heavy rainfall, often damaging homes and infrastructure. Despite these challenges, Caribbean communities show incredible resilience. They have strong neighborhood bonds and rebuild together after a disaster strikes, proving that their spirit is as vibrant as their culture.",
+               questions: [
+                  { q: "When is the hurricane season in the Caribbean?", a: ["june", "november"], type: "AFBI" },
+                  { q: "What kind of damage do these powerful storms cause?", a: ["homes", "infrastructure", "damage"], type: "AFBI" },
+                  { q: "How do the locals react after a hurricane disaster strikes?", a: ["rebuild", "together", "resilience", "bonds"], type: "AFBII" },
+                  { q: "Discuss: Does the beauty of living on an island outweigh the risks of natural disasters? Give your opinion.", a: ["think", "opinion", "because", "outweigh", "risks", "beauty"], type: "AFBIII" }
+               ],
+               instruction: "Read the article about life in the Caribbean. Answer the comprehension questions and reflect on the final discussion question.",
+               instructionDe: "Lies den Artikel über das Leben in der Karibik. Beantworte die Verständnisfragen und denke über die letzte Diskussionsfrage nach."
+            }]
+         },
+         {
+            id: "u3",
+            title: "Unit 3: Around South Africa",
+            theme: "emerald",
+            desc: "Focus: Passive Voice, Wildlife",
+            icon: Sparkles,
+            grammar: [
+               { id: "u3_g1", q: "[Passive Voice] The Kruger National Park ____ established decades ago.", a: ["was"], type: "grammar" },
+               { id: "u3_g2", q: "[Passive Voice] English ____ spoken by many people in South Africa.", a: ["is"], type: "grammar" },
+               { id: "u3_g3", q: "[Passive Voice] Rhinos are currently ____ strictly protected by rangers.", a: ["being"], type: "grammar" },
+               { id: "u3_g4", q: "[Passive Voice] The first diamond ____ found there in 1867.", a: ["was"], type: "grammar" },
+               { id: "u3_g5", q: "[Passive Voice] Next week, the new wildlife documentary ____ be broadcast on TV.", a: ["will"], type: "grammar" },
+               { id: "u3_g6", q: "[Passive Voice] The tickets for the safari have already ____ booked.", a: ["been"], type: "grammar" },
+               { id: "u3_g7", q: "[Passive Voice] Every year, thousands of tourists ____ attracted by the landscapes.", a: ["are"], type: "grammar" },
+               { id: "u3_g8", q: "[Passive Voice] The stolen ivory ____ confiscated by the local authorities yesterday.", a: ["was"], type: "grammar" },
+               { id: "u3_g9", q: "[Passive Voice] Currently, the animals are ____ monitored using tracking collars.", a: ["being"], type: "grammar" },
+               { id: "u3_g10", q: "[Passive Voice] The new sanctuary will ____ opened by the president next year.", a: ["be"], type: "grammar" },
+               { id: "u3_g11", q: "[Passive Voice] Much of the natural habitat ____ been destroyed by farming.", a: ["has"], type: "grammar" },
+               { id: "u3_g12", q: "[Passive Voice] The guide told us that lions ____ rarely seen in this specific area.", a: ["are"], type: "grammar" },
+               { id: "u3_g13", q: "[Passive Voice] Visitors ____ asked to stay inside their vehicles at all times.", a: ["are"], type: "grammar" },
+               { id: "u3_g14", q: "[Passive Voice] A loud roar ____ heard in the distance last night.", a: ["was"], type: "grammar" },
+               { id: "u3_g15", q: "[Passive Voice] Millions of dollars ____ donated to save the rhinos last year.", a: ["were"], type: "grammar" },
+               { id: "u3_g16", q: "[Passive Voice] It is hoped that poaching ____ be stopped completely soon.", a: ["will"], type: "grammar" },
+               { id: "u3_g17", q: "[Passive Voice] The tents were ____ set up before the sun went down.", a: ["being"], type: "grammar" },
+               { id: "u3_g18", q: "[Passive Voice] Water ____ provided at the camps, but you must bring food.", a: ["is"], type: "grammar" },
+               { id: "u3_g19", q: "[Passive Voice] The poachers ____ caught by the police patrol.", a: ["were"], type: "grammar" },
+               { id: "u3_g20", q: "[Passive Voice] A new law against illegal hunting has just ____ passed.", a: ["been"], type: "grammar" },
+               { id: "u3_g21", q: "[Passive Voice] The tour ____ delayed because of the heavy rain.", a: ["was", "is"], type: "grammar" },
+               { id: "u3_g22", q: "[Passive Voice] Great white sharks ____ often spotted near the coast of Cape Town.", a: ["are"], type: "grammar" },
+               { id: "u3_g23", q: "[Passive Voice] The meeting about wildlife conservation ____ held in Pretoria tomorrow.", a: ["will be", "is being"], type: "grammar" },
+               { id: "u3_g24", q: "[Passive Voice] Nelson Mandela ____ elected president in 1994.", a: ["was"], type: "grammar" },
+               { id: "u3_g25", q: "[Passive Voice] Our jeep had to ____ repaired after the bumpy ride.", a: ["be"], type: "grammar" },
+               { id: "u3_g26", q: "[Passive Voice] Many different languages ____ spoken across the country.", a: ["are"], type: "grammar" },
+               { id: "u3_g27", q: "[Passive Voice] Special rules ____ created to ensure the safety of visitors.", a: ["were", "have been", "are"], type: "grammar" },
+               { id: "u3_g28", q: "[Passive Voice] The elephant calf was ____ fed by its mother.", a: ["being"], type: "grammar" },
+               { id: "u3_g29", q: "[Passive Voice] Some species have ____ classified as endangered.", a: ["been"], type: "grammar" },
+               { id: "u3_g30", q: "[Passive Voice] A lot of gold ____ mined in South Africa historically.", a: ["was"], type: "grammar" }
+            ],
+            writing: [{
+               id: "u3_w1",
+               q: "Write a comment on protecting wildlife reserves. (Use: protect, important, however).",
+               reqWords: ["protect", "important", "however"],
+               type: "writing",
+               instruction: "Express your opinion clearly in a structured comment. Use the keywords to build your argument.",
+               instructionDe: "Bilde dir eine Meinung und schreibe einen strukturierten Kommentar dazu. Nutze die vorgegebenen Wörter, um deine Argumentation aufzubauen."
+            }],
+            reading: [{
+               id: "u3_r1",
+               title: "Protecting the Rhinos",
+               content: "Kruger National Park is one of Africa's largest game reserves, covering an area roughly the size of Israel. It is home to the famous 'Big Five': lions, leopards, rhinos, elephants, and buffalos. However, the rhino population is severely threatened by illegal poaching. Poachers hunt these animals purely for their horns, which are sold on the black market at incredibly high prices because of false medical beliefs. To protect the rhinos, park rangers engage in daily anti-poaching patrols, often risking their own lives. Various international organizations also run campaigns to reduce the demand for rhino horn in Asian markets.",
+               questions: [
+                  { q: "Which animals belong to the 'Big Five' mentioned in the text?", a: ["lions", "leopards", "rhinos", "elephants", "buffalos"], type: "AFBI" },
+                  { q: "Why are poachers illegally hunting rhinos?", a: ["horns", "market", "prices", "medical"], type: "AFBII" },
+                  { q: "What are park rangers doing to protect the animals?", a: ["patrols", "risking", "lives", "anti-poaching"], type: "AFBII" },
+                  { q: "Write down two measures that could help stop poaching globally, apart from patrols. Explain your ideas.", a: ["measure", "could", "because", "education", "police", "laws"], type: "AFBIII" }
+               ],
+               instruction: "Carefully read the text about Kruger National Park. Extract the required facts for the questions and develop your own ideas to solve the problem.",
+               instructionDe: "Lies den Text über den Kruger Nationalpark konzentriert durch. Entnimm die geforderten Fakten für die Fragen und entwickle eigene Ideen, um das Problem zu lösen."
+            }]
+         },
+         {
+            id: "u4",
+            title: "Unit 4: Living in Hong Kong",
+            theme: "rose",
+            desc: "Focus: Future Tenses, Tech",
+            icon: Rocket,
+            grammar: [
+               { id: "u4_g1", q: "[Future Tenses] I think people ____ use flying cars in 50 years.", a: ["will"], type: "grammar" },
+               { id: "u4_g2", q: "[Future Tenses] Look at those dark clouds! It ____ rain soon.", a: ["is going to", "'s going to"], type: "grammar" },
+               { id: "u4_g3", q: "[Future Tenses] The train to Kowloon ____ leaves at 8:00 AM.", a: ["-", ""], type: "grammar" },
+               { id: "u4_g4", q: "[Future Tenses] We ____ meeting our friends at the night market this evening.", a: ["are"], type: "grammar" },
+               { id: "u4_g5", q: "[Future Tenses] I promise I ____ send you a postcard from Hong Kong.", a: ["will", "'ll"], type: "grammar" },
+               { id: "u4_g6", q: "[Future Tenses] Watch out! You ____ drop your phone in the water.", a: ["are going to"], type: "grammar" },
+               { id: "u4_g7", q: "[Future Tenses] Next year, they ____ build a new skyscraper here.", a: ["are going to", "will"], type: "grammar" },
+               { id: "u4_g8", q: "[Future Tenses] My flight ____ off at 10 PM tonight.", a: ["takes"], type: "grammar" },
+               { id: "u4_g9", q: "[Future Tenses] I expect that robots ____ do most of the housework in the future.", a: ["will"], type: "grammar" },
+               { id: "u4_g10", q: "[Future Tenses] We ____ fly to Hong Kong next month, we got the tickets yesterday.", a: ["are flying", "are going to fly"], type: "grammar" },
+               { id: "u4_g11", q: "[Future Tenses] Hold on, I ____ help you carry those heavy shopping bags.", a: ["will", "'ll"], type: "grammar" },
+               { id: "u4_g12", q: "[Future Tenses] The technology exhibition ____ on Monday.", a: ["starts", "begins"], type: "grammar" },
+               { id: "u4_g13", q: "[Future Tenses] I'm sure you ____ love the view from Victoria Peak.", a: ["will"], type: "grammar" },
+               { id: "u4_g14", q: "[Future Tenses] According to the weather forecast, it ____ be very hot tomorrow.", a: ["is going to", "will"], type: "grammar" },
+               { id: "u4_g15", q: "[Future Tenses] At this time tomorrow, we ____ be walking through the city streets.", a: ["will"], type: "grammar" },
+               { id: "u4_g16", q: "[Future Tenses] When I grow up, I ____ be a software engineer.", a: ["am going to", "'m going to"], type: "grammar" },
+               { id: "u4_g17", q: "[Future Tenses] Do you think artificial intelligence ____ replace teachers?", a: ["will"], type: "grammar" },
+               { id: "u4_g18", q: "[Future Tenses] I ____ having dinner with my host family at 7 PM tonight.", a: ["am", "'m"], type: "grammar" },
+               { id: "u4_g19", q: "[Future Tenses] The movie about the future city ____ at 9 o'clock.", a: ["starts", "begins"], type: "grammar" },
+               { id: "u4_g20", q: "[Future Tenses] Maybe we ____ take a taxi down from the mountain.", a: ["will"], type: "grammar" },
+               { id: "u4_g21", q: "[Future Tenses] Look at the traffic! We ____ be late for our reservation.", a: ["are going to"], type: "grammar" },
+               { id: "u4_g22", q: "[Future Tenses] I ____ definitely buy that new gadget when it comes out.", a: ["will", "am going to"], type: "grammar" },
+               { id: "u4_g23", q: "[Future Tenses] They ____ opening a new tech hub in the center next week.", a: ["are"], type: "grammar" },
+               { id: "u4_g24", q: "[Future Tenses] The ferry ____ departs every twenty minutes.", a: ["-", "always"], type: "grammar" },
+               { id: "u4_g25", q: "[Future Tenses] I ____ answer the door, it must be the delivery drone.", a: ["will", "can"], type: "grammar" },
+               { id: "u4_g26", q: "[Future Tenses] By 2050, the population ____ probably have grown significantly.", a: ["will"], type: "grammar" },
+               { id: "u4_g27", q: "[Future Tenses] Next weekend, we ____ visit the science museum.", a: ["are going to"], type: "grammar" },
+               { id: "u4_g28", q: "[Future Tenses] I hope they ____ invent teleportation soon!", a: ["will"], type: "grammar" },
+               { id: "u4_g29", q: "[Future Tenses] If you press that button, the machine ____ start.", a: ["will"], type: "grammar" },
+               { id: "u4_g30", q: "[Future Tenses] I have decided that I ____ study computer science.", a: ["am going to", "'m going to"], type: "grammar" }
+            ],
+            writing: [{
+               id: "u4_w1",
+               q: "Write an online comment about future technology in cities. (Use: future, think, moreover).",
+               reqWords: ["future", "think", "moreover"],
+               type: "writing",
+               instruction: "Write a well-structured online comment responding to an article about smart cities.",
+               instructionDe: "Schreibe einen gut strukturierten Online-Kommentar als Antwort auf einen Artikel über smarte Städte."
+            }],
+            reading: [{
+               id: "u4_r1",
+               title: "The Vertical City",
+               content: "Hong Kong is famous for its stunning skyline and incredibly dense population. Due to the lack of available land, the city was forced to build upwards, creating a 'vertical city' where people live, work, and shop in towering skyscrapers. Space comes at a premium here; many families live in tiny apartments called 'micro-flats' that are smaller than a regular bedroom in Europe. Despite the cramped living conditions, Hong Kong boasts one of the most efficient public transport systems in the world, the MTR (Mass Transit Railway). Experts predict that future cities will have to adopt similar vertical structures to handle global population growth.",
+               questions: [
+                  { q: "Why did Hong Kong have to build so many skyscrapers?", a: ["lack", "land", "space", "dense"], type: "AFBI" },
+                  { q: "What are the tiny apartments in Hong Kong called?", a: ["micro-flats", "micro"], type: "AFBI" },
+                  { q: "How does the text describe the public transport system?", a: ["efficient", "mtr", "world"], type: "AFBII" },
+                  { q: "Based on the text, what might be the biggest advantage and disadvantage of living in a vertical city? Explain.", a: ["advantage", "disadvantage", "because", "space", "transport", "dense"], type: "AFBIII" }
+               ],
+               instruction: "Read the article about urban living in Hong Kong. Answer the factual questions and reflect on the pros and cons of this lifestyle.",
+               instructionDe: "Lies den Artikel über das Stadtleben in Hongkong. Beantworte die Faktenfragen und denke über die Vor- und Nachteile dieses Lebensstils nach."
+            }]
+         }
+      ];
+
+      // --- APP COMPONENT ---
+      function App() {
+         const [user, setUser] = useState(null);
+         const [view, setView] = useState("login"); // login, hub, task, teacher
+         const [selectedUnit, setSelectedUnit] = useState(null);
+         const [selectedPhase, setSelectedPhase] = useState(null); // grammar, writing, reading
+         const [progress, setProgress] = useState([]); // List of completed task IDs
+         const [dbError, setDbError] = useState(null);
+
+         // Initialize Firebase safely
+         useEffect(() => {
+            if (!window.firebaseModules || firebaseConfig.apiKey === "YOUR_API_KEY") {
+               console.warn("Firebase config is missing or invalid. Using local storage mode.");
+               setDbError("Local Mode: Fortschritte werden nur auf diesem Gerät gespeichert.");
+               return;
+            }
+
+            try {
+               const app = window.firebaseModules.initializeApp(firebaseConfig);
+               db = window.firebaseModules.getFirestore(app);
+               auth = window.firebaseModules.getAuth(app);
+
+               window.firebaseModules.onAuthStateChanged(auth, (u) => {
+                  if (u) {
+                     console.log("Firebase anon auth ready.");
+                  } else {
+                     window.firebaseModules.signInAnonymously(auth).catch(e => console.error(e));
+                  }
+               });
+            } catch (error) {
+               console.error("Firebase init error:", error);
+               setDbError("Firebase Fehler. Local Mode aktiv.");
+            }
+         }, []);
+
+         const handleLogin = (name) => {
+            setUser({ name: name, role: name === 'Niedersachsen26' ? 'teacher' : 'student' });
+            if (name === 'Niedersachsen26') {
+               setView("teacher");
+               return;
+            }
+
+            // Load local progress
+            const p = localStorage.getItem(`tutor_progress_${name}`);
+            if (p) setProgress(JSON.parse(p));
+
+            // TODO: If firebase active, fetch from db where name = user.name
+            setView("hub");
+         };
+
+         const saveProgress = async (taskId) => {
+            const newProgress = [...progress, taskId];
+            setProgress(newProgress);
+            localStorage.setItem(`tutor_progress_${user.name}`, JSON.stringify(newProgress));
+
+            if (db && user.role !== 'teacher') {
+               try {
+                  await window.firebaseModules.addDoc(window.firebaseModules.collection(db, "progress"), {
+                     student: user.name,
+                     taskId: taskId,
+                     timestamp: window.firebaseModules.Timestamp.now()
+                  });
+               } catch (e) {
+                  console.error("DB Save Error. Formatted for Demo.", e);
+               }
+            }
+         };
+
+         return (
+            <div className="min-h-screen bg-slate-50 text-slate-800 relative overflow-hidden">
+               {view === "login" && <LoginScreen onLogin={handleLogin} dbError={dbError} />}
+               {view === "hub" && <MissionHub user={user} onSelect={(u) => { setSelectedUnit(u); setView("category"); }} onLogout={() => setView("login")} />}
+               {view === "category" && <CategorySelect unit={selectedUnit} onSelect={(c) => { setSelectedPhase(c); setView("task"); }} onBack={() => setView("hub")} />}
+               {view === "task" && (
+                  <TaskWizard
+                     unit={selectedUnit}
+                     phase={selectedPhase}
+                     progress={progress}
+                     onComplete={saveProgress}
+                     onBack={() => setView("category")}
+                  />
+               )}
+               {view === "teacher" && <TeacherDashboard onBack={() => { setUser(null); setView("login"); }} />}
+            </div>
+         );
+      }
+
+      // --- SCREENS ---
+
+      function LoginScreen({ onLogin, dbError }) {
+         const [name, setName] = useState("");
+
+         const handleKeyDown = (e) => {
+            if (e.key === 'Enter' && name.trim()) {
+               onLogin(name.trim());
+            }
+         }
+
+         return (
+            <div className="min-h-screen bg-gradient-welcome flex flex-col items-center justify-center p-6 text-white relative">
+
+               <div className="absolute inset-0 pattern-australia opacity-20"></div>
+
+               <div className="z-10 bg-white/10 backdrop-blur-xl p-8 rounded-3xl shadow-2xl max-w-md w-full border border-white/20 text-center">
+                  <Rocket className="w-16 h-16 mx-auto mb-6 text-teal-300 animate-bounce-slow" />
+                  <h1 className="text-4xl font-extrabold tracking-tight mb-2">English Tutor</h1>
+                  <p className="text-white/80 mb-8">Ready to level up your English?</p>
+
+                  <input
+                     type="text"
+                     placeholder="Vor- und Nachname..."
+                     className="w-full bg-slate-800/40 border border-white/30 rounded-xl px-4 py-3 mb-4 text-white placeholder:text-white/50 outline-none focus:ring-2 focus:ring-teal-300 transition-all font-medium"
+                     value={name}
+                     onChange={(e) => setName(e.target.value)}
+                     onKeyDown={handleKeyDown}
+                     autoFocus
+                  />
+
+                  <button
+                     onClick={() => name.trim() && onLogin(name.trim())}
+                     disabled={!name.trim()}
+                     className="w-full bg-teal-400 hover:bg-teal-300 text-slate-900 font-bold py-3 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-teal-400/50"
+                  >
+                     Start Mission
+                  </button>
+
+                  {dbError && <p className="mt-4 text-xs text-yellow-200">{dbError}</p>}
+               </div>
+
+               <button onClick={() => onLogin("Niedersachsen26")} className="absolute bottom-8 text-white/50 hover:text-white flex items-center gap-2 text-sm z-10 transition-colors">
+                  <Lock className="w-4 h-4" /> Teacher Dashboard
+               </button>
+            </div>
+         );
+      }
+
+      function MissionHub({ user, onSelect, onLogout }) {
+         return (
+            <div className="p-8 max-w-6xl mx-auto">
+               <div className="flex justify-between items-center mb-12">
+                  <div>
+                     <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-800 to-slate-500">Welcome back, {user.name}</h1>
+                     <p className="text-slate-500">Choose your destination map.</p>
+                  </div>
+                  <button onClick={onLogout} className="text-slate-400 hover:text-slate-600 transition-colors font-semibold">Logout</button>
+               </div>
+
+               <div className="grid md:grid-cols-2 gap-6">
+                  {UNITS.map(unit => {
+                     const Icon = unit.icon;
+                     return (
+                        <button
+                           key={unit.id}
+                           onClick={() => onSelect(unit)}
+                           className="relative overflow-hidden group p-8 rounded-3xl border border-slate-200 bg-white hover:shadow-xl transition-all duration-300 text-left"
+                        >
+                           <div className={`absolute -right-10 -bottom-10 opacity-5 text-${unit.theme}-500 transform group-hover:scale-110 transition-transform duration-500`}>
+                              <Icon className="w-64 h-64" />
+                           </div>
+
+                           <div className="relative z-10">
+                              <div className={`w-14 h-14 rounded-2xl bg-${unit.theme}-100 text-${unit.theme}-600 flex items-center justify-center mb-6`}>
+                                 <Icon className="w-7 h-7" />
+                              </div>
+                              <h2 className="text-2xl font-bold mb-2">{unit.title}</h2>
+                              <p className="text-slate-500">{unit.desc}</p>
+                           </div>
+                        </button>
+                     )
+                  })}
+               </div>
+            </div>
+         );
+      }
+
+      function CategorySelect({ unit, onSelect, onBack }) {
+         return (
+            <div className={`min-h-screen bg-${unit.theme}-50 p-8 relative`}>
+               <div className="max-w-4xl mx-auto relative z-10">
+                  <button onClick={onBack} className="text-slate-500 hover:text-slate-800 mb-8 flex items-center gap-2 font-medium">
+                     <ArrowRight className="w-4 h-4 rotate-180" /> Back to Map
+                  </button>
+
+                  <h1 className="text-4xl font-bold mb-2 text-slate-800">{unit.title}</h1>
+                  <p className="text-slate-600 mb-12">Select your mission focus.</p>
+
+                  <div className="grid md:grid-cols-3 gap-6">
+                     <button onClick={() => onSelect('grammar')} className="glass p-8 bg-white/60 rounded-3xl hover:shadow-lg transition-all text-left flex flex-col group">
+                        <Sparkles className={`w-10 h-10 mb-4 text-${unit.theme}-500 transform group-hover:-translate-y-1 transition-transform`} />
+                        <h3 className="text-xl font-bold mb-2">Language & Grammar</h3>
+                        <p className="text-sm text-slate-500">Fast-paced drill & practice.</p>
+                     </button>
+
+                     <button onClick={() => onSelect('writing')} className="glass p-8 bg-white/60 rounded-3xl hover:shadow-lg transition-all text-left flex flex-col group">
+                        <PenTool className={`w-10 h-10 mb-4 text-${unit.theme}-500 transform group-hover:-translate-y-1 transition-transform`} />
+                        <h3 className="text-xl font-bold mb-2">Writing Practice</h3>
+                        <p className="text-sm text-slate-500">Creative text production.</p>
+                     </button>
+
+                     <button onClick={() => onSelect('reading')} className="glass p-8 bg-white/60 rounded-3xl hover:shadow-lg transition-all text-left flex flex-col group">
+                        <BookOpen className={`w-10 h-10 mb-4 text-${unit.theme}-500 transform group-hover:-translate-y-1 transition-transform`} />
+                        <h3 className="text-xl font-bold mb-2">Reading Practice</h3>
+                        <p className="text-sm text-slate-500">Comprehension tasks (AFB I-III).</p>
+                     </button>
+                  </div>
+               </div>
+            </div>
+         );
+      }
+
+      // --- WIZARD COMPONENT & LOGIC ---
+
+      function TaskWizard({ unit, phase, progress, onComplete, onBack }) {
+         // 1. Setup Data Pool based on 3-Round System
+         const activeTasks = useMemo(() => {
+            if (phase === 'writing') return unit.writing;
+            if (phase === 'reading') return unit.reading[0].questions; // Simplified for demo 
+
+            // GRAMMAR LOGIC (30 items, 3 rounds)
+            const pool = unit.grammar;
+            const completedInThisUnit = progress.filter(id => id.startsWith(`${unit.id}_g`)).length;
+            let selection = [];
+
+            if (completedInThisUnit < 10) selection = pool.slice(0, 10);
+            else if (completedInThisUnit < 20) selection = pool.slice(10, 20);
+            else if (completedInThisUnit < 30) selection = pool.slice(20, 30);
+            else {
+               // Random mix if all 30 are done
+               const shuffled = [...pool].sort(() => 0.5 - Math.random());
+               selection = shuffled.slice(0, 10);
+            }
+            return selection;
+         }, [unit, phase, progress]);
+
+         const [currentIndex, setCurrentIndex] = useState(0);
+         const [answer, setAnswer] = useState("");
+         const [feedback, setFeedback] = useState(null); // { isCorrect, message, caseHint }
+         const [showGerman, setShowGerman] = useState(false); // Toggle for instruction language
+
+         const task = activeTasks[currentIndex];
+         const isComplete = currentIndex >= activeTasks.length;
+
+         const validateAnswer = () => {
+            const text = answer.trim();
+            if (!text) return setFeedback({ isCorrect: false, message: "Bitte gib eine Antwort ein." });
+
+            // Reading & Writing checks
+            if (phase === 'writing') {
+               const wordCount = text.split(/\s+/).filter(w => w.length > 0).length;
+               const missing = task.reqWords.filter(w => !text.toLowerCase().includes(w.toLowerCase()));
+
+               let tips = [];
+
+               if (wordCount < 30) {
+                  tips.push(`Dein Text ist mit ${wordCount} Wörtern etwas zu kurz. Bitte führe deine Ideen noch weiter aus.`);
+               } else {
+                  tips.push(`Ordentliche Textlänge (${wordCount} Wörter).`);
+               }
+
+               if (missing.length === 0) {
+                  tips.push("Alle geforderten Schlüsselwörter wurden verwendet.");
+               } else {
+                  tips.push(`Dir fehlen noch folgende Wörter: ${missing.join(", ")}.`);
+               }
+
+               const lowerText = text.toLowerCase();
+               if (task.id === 'u1_w1') { // Application letter
+                  const hasGreeting = lowerText.includes("dear") || lowerText.includes("to whom");
+                  const hasClosing = lowerText.includes("sincerely") || lowerText.includes("regards") || lowerText.includes("best") || lowerText.includes("yours") || lowerText.includes("forward");
+                  if (hasGreeting && hasClosing) {
+                     tips.push("Guter Aufbau! Du hast an eine Anrede und an eine Schlussformel gedacht.");
+                  } else {
+                     tips.push("Tipp zum Aufbau: Denke bei einem formalen Brief unbedingt an Anrede (z.B. 'Dear Sir/Madam,') und Schlussformel (z.B. 'Yours sincerely,').");
+                  }
+               } else if (task.id === 'u2_w1') { // Story
+                  const pastTenseWords = ["was", "were", "had", "discovered", "found", "saw", "went", "suddenly"];
+                  const hasPastTense = pastTenseWords.some(w => lowerText.includes(w));
+                  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+                  if (sentences.length > 3 && hasPastTense) {
+                     tips.push("Dein Text wirkt wie eine echte Erzählung, insbesondere durch die Verwendung von passenden Vergangenheitsformen.");
+                  } else if (!hasPastTense) {
+                     tips.push("Tipp zum Thema Story: Achte darauf, für Erzählungen konsequent Zeitformen der Vergangenheit (wie das Simple Past) zu verwenden.");
+                  }
+               } else if (task.id === 'u3_w1' || task.id === 'u4_w1') { // Comment
+                  const opinionWords = ["opinion", "think", "believe", "agree", "disagree", "moreover", "however", "personally"];
+                  const hasOpinionBasic = opinionWords.some(w => lowerText.includes(w));
+
+                  if (hasOpinionBasic) {
+                     tips.push("Es ist gut erkennbar, dass du eigene Argumente und Meinungen formulierst – sehr gut für einen Kommentar!");
+                  } else {
+                     tips.push("Tipp zum Aufbau: Ein Kommentar sollte deine Meinung deutlich machen. Nutze Strukturwörter und Phrasen wie 'In my opinion...'.");
+                  }
+               }
+
+               const allGood = missing.length === 0 && wordCount >= 30;
+               return setFeedback({
+                  isCorrect: allGood,
+                  message: allGood ? "Gut gemacht! Hier ist dein Schreib-Feedback:" : "Dein Text braucht noch etwas Überarbeitung:",
+                  details: tips
+               });
+            }
+
+            if (phase === 'reading') {
+               const hasKeywords = task.a.some(kw => text.toLowerCase().includes(kw));
+               if (hasKeywords) return setFeedback({ isCorrect: true, message: "Sehr gut erkannt!" });
+               return setFeedback({ isCorrect: false, message: "Suche nochmal genauer im Text." });
+            }
+
+            // GRAAMMAR LOGIC (Strict Check)
+            let isMatch = false;
+
+            // Fragment Check
+            for (let ans of task.a) {
+               if (text.toLowerCase().includes(ans.toLowerCase())) {
+                  isMatch = true;
+                  break;
+               }
+            }
+
+            if (!isMatch) {
+               return setFeedback({ isCorrect: false, message: "Das ist leider nicht die gesuchte Form oder Schreibweise. Versuche es nochmal." });
+            }
+
+            // Strict Spell / Case Check (Germanism Check & Sentence Start)
+            const words = text.split(" ");
+
+            // Should it be capitalized? Only if it's a full sentence (Reading/Writing) OR the blank is at the start of the grammar sentence.
+            const isSentenceStartBlank = phase === 'grammar' && task.q.startsWith("[") && task.q.split("]")[1].trim().startsWith("____");
+            const needsCapitalization = phase !== 'grammar' || isSentenceStartBlank;
+
+            if (needsCapitalization && words.length > 0 && text[0] !== text[0].toUpperCase()) {
+               return setFeedback({ isCorrect: true, message: "Inhaltlich richtig!", caseHint: "Achte auf den Satzanfang (Großschreibung)." });
+            }
+
+            // Look for mid-sentence capitalization that shouldn't be there 
+            const allowList = ["I", "Australia", "Caribbean", "African", "Hong", "Kong", ...task.a.flatMap(w => w.split(" "))].map(w => w.toLowerCase());
+            for (let i = 1; i < words.length; i++) {
+               let w = words[i].replace(/[^a-zA-Z0-9]/g, '');
+               if (w.length > 0 && w[0] === w[0].toUpperCase() && !allowList.includes(w.toLowerCase())) {
+                  return setFeedback({ isCorrect: true, message: "Fast perfekt!", caseHint: `Tipp: Im Englischen wird '${w}' mitten im Satz meist kleingeschrieben.` });
+               }
+            }
+
+            setFeedback({ isCorrect: true, message: "Perfekt! Klasse gemacht." });
+         };
+
+         const handleNext = async () => {
+            // Proceed even if saving fails to prevent UX blocking
+            if (feedback?.isCorrect) {
+               await onComplete(task.id);
+            }
+            setFeedback(null);
+            setAnswer("");
+            setCurrentIndex(i => i + 1);
+         };
+
+         const handleRevise = () => {
+            setFeedback(null);
+         };
+
+         if (isComplete) {
+            return (
+               <div className={`min-h-screen bg-${unit.theme}-50 p-8 flex items-center justify-center`}>
+                  <div className="glass bg-white p-12 rounded-3xl text-center max-w-lg shadow-xl">
+                     <div className={`w-20 h-20 bg-${unit.theme}-100 rounded-full flex items-center justify-center mx-auto mb-6`}>
+                        <CheckCircle className={`w-10 h-10 text-${unit.theme}-600`} />
+                     </div>
+                     <h2 className="text-3xl font-bold mb-4">Mission Complete!</h2>
+                     <p className="text-slate-600 mb-8">Du hast diese Etappe erfolgreich abgeschlossen.</p>
+                     <button onClick={onBack} className={`bg-${unit.theme}-500 text-white font-bold py-3 px-8 rounded-xl hover:bg-${unit.theme}-600 transition-colors shadow-lg`}>
+                        Zurück zur Übersicht
+                     </button>
+                  </div>
+               </div>
+            );
+         }
+
+         return (
+            <div className={`min-h-screen bg-${unit.theme}-50 flex items-start justify-center p-6 pt-12 relative overflow-hidden`}>
+               {/* Background elements */}
+               <div className={`absolute -right-20 -top-20 opacity-5 text-${unit.theme}-500`}>
+                  <unit.icon className="w-96 h-96" />
+               </div>
+
+               <div className="w-full max-w-6xl z-10 flex flex-col lg:flex-row gap-8">
+
+                  {/* MAIN CONTENT AREA */}
+                  <div className="flex-1">
+                     {/* Progress indicator */}
+                     <div className="flex justify-between items-center text-sm font-bold text-slate-500 mb-4">
+                        <span>Task {currentIndex + 1} of {activeTasks.length}</span>
+                        <button onClick={onBack} className="flex items-center gap-1 hover:text-slate-800"><ArrowRight className="w-4 h-4 rotate-180" /> Abbruch</button>
+                     </div>
+
+                     <div className="h-4 glass bg-white/40 border-white/40 rounded-full overflow-hidden mb-8 shadow-inner relative">
+                        <div
+                           className={`absolute left-0 top-0 h-full bg-${unit.theme}-500 transition-all duration-700 ease-out`}
+                           style={{ width: `${(currentIndex / activeTasks.length) * 100}%` }}>
+                        </div>
+                     </div>
+
+                     {phase === 'reading' && (
+                        <div className="mb-6 p-8 bg-white rounded-3xl shadow-sm text-slate-800 border border-slate-200">
+                           <h4 className="font-bold text-2xl mb-4 text-slate-900 border-b pb-4">{unit.reading[0].title}</h4>
+                           <p className="leading-relaxed text-lg">{unit.reading[0].content}</p>
+                        </div>
+                     )}
+
+                     <div className={`glass bg-white p-8 md:p-12 rounded-3xl shadow-xl mt-4 relative border-t-[12px] border-${unit.theme}-500`}>
+                        <h2 className="text-2xl font-bold mb-8 text-slate-800 leading-snug">{task.q}</h2>
+
+                        <textarea
+                           value={answer}
+                           onChange={(e) => setAnswer(e.target.value)}
+                           disabled={feedback !== null}
+                           className="w-full h-40 p-5 bg-slate-50 border border-slate-200 rounded-2xl mb-8 resize-none focus:ring-2 focus:bg-white focus:ring-slate-300 outline-none transition-all selection:bg-yellow-200 text-lg shadow-inner disabled:opacity-75 disabled:cursor-not-allowed"
+                           placeholder="Type your answer here..."
+                        />
+
+                        {feedback && (
+                           <div className={`p-5 rounded-2xl mb-8 border-2 shadow-sm ${feedback.isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`}>
+                              <div className="flex items-start gap-4">
+                                 {feedback.isCorrect ? <CheckCircle className="text-emerald-500 w-8 h-8 mt-1 flex-shrink-0" /> : <AlertCircle className="text-rose-500 w-8 h-8 mt-1 flex-shrink-0" />}
+                                 <div className="flex-1">
+                                    <p className={`font-bold text-lg ${feedback.isCorrect ? 'text-emerald-800' : 'text-rose-800'}`}>{feedback.message}</p>
+                                    {feedback.details && (
+                                       <ul className={`mt-3 space-y-2 text-sm font-medium ${feedback.isCorrect ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                          {feedback.details.map((tip, i) => <li key={i} className="flex gap-2"><ArrowRight className="w-4 h-4 mt-0.5 flex-shrink-0 opacity-50" /> <span>{tip}</span></li>)}
+                                       </ul>
+                                    )}
+                                    {feedback.caseHint && <p className="text-amber-800 bg-amber-100 p-3 mt-3 rounded-xl text-sm font-semibold border border-amber-300 whitespace-pre-line">💡 {feedback.caseHint}</p>}
+                                 </div>
+                              </div>
+                           </div>
+                        )}
+
+                        <div className="flex gap-4">
+                           {!feedback ? (
+                              <button onClick={validateAnswer} disabled={!answer.trim()} className={`flex-1 bg-${unit.theme}-500 hover:bg-${unit.theme}-600 disabled:opacity-50 disabled:bg-slate-300 text-white font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-lg`}>
+                                 Feedback einholen <Sparkles className="w-5 h-5" />
+                              </button>
+                           ) : (
+                              <>
+                                 <button onClick={handleRevise} className="flex-1 glass font-bold text-slate-700 hover:bg-white py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm text-lg border border-slate-200 hover:shadow-md">
+                                    <RefreshCw className="w-5 h-5" /> Revise
+                                 </button>
+                                 {feedback.isCorrect && (
+                                    <button onClick={handleNext} className={`flex-1 bg-${unit.theme}-500 hover:bg-${unit.theme}-600 text-white font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-lg`}>
+                                       Weiter <ArrowRight className="w-5 h-5" />
+                                    </button>
+                                 )}
+                                 {!feedback.isCorrect && (
+                                    <button onClick={handleNext} className={`flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 text-lg`}>
+                                       Überspringen <ArrowRight className="w-5 h-5 opacity-50" />
+                                    </button>
+                                 )}
+                              </>
+                           )}
+                        </div>
+                     </div>
+                  </div>
+
+                  {/* SIDEBAR - INSTRUCTIONS */}
+                  <div className="w-full lg:w-80 flex-shrink-0">
+                     <div className="glass bg-white p-6 rounded-3xl shadow-lg border border-slate-200 sticky top-12">
+                        <div className="flex justify-between items-center mb-6 border-b pb-4">
+                           <h3 className="font-bold text-lg text-slate-800 flex items-center gap-2">
+                              <BookOpen className={`w-5 h-5 text-${unit.theme}-500`} /> Instructions
+                           </h3>
+                           <button
+                              onClick={() => setShowGerman(!showGerman)}
+                              className="text-xs font-bold uppercase tracking-wider bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 px-3 rounded-full transition-colors"
+                           >
+                              {showGerman ? 'Show EN' : 'Zeige DE'}
+                           </button>
+                        </div>
+
+                        <div className="text-slate-600 leading-relaxed text-sm">
+                           {phase === 'grammar' && !showGerman && (
+                              <p>Fill in the missing word or phrase to complete the sentence correctly. Pay attention to grammar rules and capitalization.</p>
+                           )}
+                           {phase === 'grammar' && showGerman && (
+                              <p>Fülle das fehlende Wort oder die Phrase aus, um den Satz korrekt zu vervollständigen. Achte dabei auf die Grammatikregeln und die Groß-/Kleinschreibung.</p>
+                           )}
+
+                           {phase !== 'grammar' && task.instruction && (
+                              <p>{showGerman ? task.instructionDe : task.instruction}</p>
+                           )}
+
+                           {phase === 'writing' && (
+                              <div className="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                 <p className="font-semibold text-xs text-slate-400 uppercase tracking-wider mb-2">Required Keywords</p>
+                                 <div className="flex flex-wrap gap-2">
+                                    {task.reqWords.map(w => (
+                                       <span key={w} className={`bg-${unit.theme}-100 text-${unit.theme}-700 px-2 py-1 rounded text-xs font-bold`}>{w}</span>
+                                    ))}
+                                 </div>
+                              </div>
+                           )}
+
+                        </div>
+                     </div>
+                  </div>
+
+               </div>
+            </div>
+         );
+      }
+
+      // --- TEACHER DASHBOARD ---
+
+      function TeacherDashboard({ onBack }) {
+         // Stub data for local mode.
+         const [students, setStudents] = useState([
+            { id: "1", name: "Max Mustermann", xp: 12, lastActive: "Gerade eben" },
+            { id: "2", name: "Julia Schmidt", xp: 35, lastActive: "Gestern, 14:20" }
+         ]);
+
+         const handleDelete = (id) => {
+            if (confirm("Möchtest du diesen Schüler-Eintrag wirklich löschen?")) {
+               setStudents(s => s.filter(x => x.id !== id));
+            }
+         };
+
+         return (
+            <div className="min-h-screen bg-slate-900 text-slate-200 p-8">
+               <div className="max-w-5xl mx-auto">
+                  <div className="flex justify-between items-center mb-12 border-b border-slate-700 pb-6 mt-8">
+                     <div>
+                        <h1 className="text-4xl font-extrabold flex items-center gap-3"><Lock className="w-10 h-10 text-rose-500 fill-rose-500/20" /> Teacher Hub</h1>
+                        <p className="text-slate-400 mt-2 font-medium">Class 9 - Live Progress Monitoring</p>
+                     </div>
+                     <button onClick={onBack} className="bg-slate-800 hover:bg-slate-700 text-white px-8 py-3 rounded-xl transition-colors font-bold shadow-lg border border-slate-700">Abmelden</button>
+                  </div>
+
+                  <div className="bg-slate-800 rounded-3xl overflow-hidden border border-slate-700 shadow-2xl">
+                     <table className="w-full text-left">
+                        <thead className="bg-slate-900/50">
+                           <tr>
+                              <th className="p-6 font-bold text-slate-400 uppercase tracking-wider text-sm">Student Name</th>
+                              <th className="p-6 font-bold text-slate-400 uppercase tracking-wider text-sm">Total XP (Tasks)</th>
+                              <th className="p-6 font-bold text-slate-400 uppercase tracking-wider text-sm">Last Active</th>
+                              <th className="p-6 font-bold text-slate-400 uppercase tracking-wider text-sm text-right">Actions</th>
+                           </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-700/50">
+                           {students.length === 0 && (
+                              <tr><td colSpan="4" className="p-8 text-center text-slate-500">Noch keine Schüler aktiv.</td></tr>
+                           )}
+                           {students.map(s => (
+                              <tr key={s.id} className="hover:bg-slate-700/20 transition-colors">
+                                 <td className="p-6 font-bold text-white text-lg">{s.name}</td>
+                                 <td className="p-6"><span className="bg-indigo-500/20 text-indigo-400 py-2 px-4 rounded-xl text-sm font-black border border-indigo-500/30">{s.xp} XP</span></td>
+                                 <td className="p-6 text-slate-400 font-medium">{s.lastActive}</td>
+                                 <td className="p-6 text-right">
+                                    <button onClick={() => handleDelete(s.id)} className="text-rose-500 hover:text-white bg-rose-500/10 hover:bg-rose-500 p-3 rounded-xl transition-all inline-flex items-center gap-2">
+                                       <Trash2 className="w-5 h-5" /> <span className="sr-only">Delete</span>
+                                    </button>
+                                 </td>
+                              </tr>
+                           ))}
+                        </tbody>
+                     </table>
+                  </div>
+               </div>
+            </div>
+         );
+      }
+
+      // Start App
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+
+   </script>
+</body>
+
+</html>
